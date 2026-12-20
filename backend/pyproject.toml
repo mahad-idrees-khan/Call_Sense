@@ -1,2 +1,15 @@
+[project]
+name = "callsense-backend"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-multipart>=0.0.9",
+    "python-dotenv>=1.0.1",
+    "requests>=2.32.0",
+    "edge-tts>=6.1.12",
+]
+
 [tool.vercel]
 entrypoint = "main:app"
