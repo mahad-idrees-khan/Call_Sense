@@ -248,17 +248,36 @@
 /* ---------------- Responsive ---------------- */
 
 @media (max-width: 640px) {
+  .services-content {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .services-heading {
+    margin-bottom: 1.65rem;
+  }
+
   .services-heading h1 {
-    font-size: 1.6rem;
+    font-size: 1.55rem;
+  }
+
+  .services-heading p {
+    font-size: 0.92rem;
   }
 
   .services-grid {
     grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .service-card {
+    padding: 1.35rem 1.2rem;
   }
 
   .voice-cta-banner {
     flex-direction: column;
     text-align: center;
+    padding: 1.35rem 1.2rem;
   }
 
   .voice-cta-banner__arrow {

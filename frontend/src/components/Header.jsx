@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   FiBell,
   FiUser,
@@ -7,20 +7,33 @@ import {
   FiLogOut,
   FiPhoneCall,
   FiShield,
+  FiMenu,
+  FiX,
 } from "react-icons/fi";
 import "./Header.css";
 
 const Header = ({ userName = "Guest", hasNotifications = true }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const headerRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Check if the user is currently logged in
   const isLoggedIn = !!localStorage.getItem("userId");
   const isAdmin = localStorage.getItem("userRole") === "admin";
   const initial = userName?.trim()?.charAt(0)?.toUpperCase() || "?";
 
-  const toggleDropdown = () => setIsDropdownOpen((prev) => !prev);
+  const toggleDropdown = () => {
+    setIsMobileMenuOpen(false);
+    setIsDropdownOpen((prev) => !prev);
+  };
+
+  const toggleMobileMenu = () => {
+    setIsDropdownOpen(false);
+    setIsMobileMenuOpen((prev) => !prev);
+  };
 
   // Logout Logic
   const handleLogout = () => {
@@ -28,24 +41,95 @@ const Header = ({ userName = "Guest", hasNotifications = true }) => {
     localStorage.removeItem("userName");
     localStorage.removeItem("userRole");
     setIsDropdownOpen(false);
+    setIsMobileMenuOpen(false);
     navigate("/");
   };
 
-  // Close dropdown when clicking outside
+  // Close menus on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsDropdownOpen(false);
+  }, [location.pathname]);
+
+  // Close dropdown & mobile menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsDropdownOpen(false);
       }
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setIsMobileMenuOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
   }, []);
 
+  const navLinks = (
+    <>
+      <NavLink
+        to="/"
+        end
+        className={({ isActive }) =>
+          "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
+        }
+        onClick={() => setIsMobileMenuOpen(false)}
+      >
+        Home
+      </NavLink>
+
+      {/* Only show "My Tickets" if logged in */}
+      {isLoggedIn && (
+        <NavLink
+          to="/customer/tickets"
+          className={({ isActive }) =>
+            "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
+          }
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          My Tickets
+        </NavLink>
+      )}
+
+      <NavLink
+        to="/services"
+        className={({ isActive }) =>
+          "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
+        }
+        onClick={() => setIsMobileMenuOpen(false)}
+      >
+        Services
+      </NavLink>
+
+      <NavLink
+        to="/about"
+        className={({ isActive }) =>
+          "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
+        }
+        onClick={() => setIsMobileMenuOpen(false)}
+      >
+        About
+      </NavLink>
+
+      <NavLink
+        to="/contact"
+        className={({ isActive }) =>
+          "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
+        }
+        onClick={() => setIsMobileMenuOpen(false)}
+      >
+        Contact
+      </NavLink>
+    </>
+  );
+
   return (
-    <header className="cs-header">
+    <header className="cs-header" ref={headerRef}>
       <div className="cs-header__inner">
-        
         {/* Left: Brand */}
         <Link to="/" className="cs-brand">
           <span className="cs-brand__icon">
@@ -56,68 +140,21 @@ const Header = ({ userName = "Guest", hasNotifications = true }) => {
           </span>
         </Link>
 
-        {/* Center: Primary Navigation */}
-        <nav className="cs-nav">
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
-            }
-          >
-              Home
-          </NavLink>
-          
-          {/* Only show "My Tickets" if logged in */}
-          {isLoggedIn && (
-            <NavLink
-              to="/customer/tickets"
-              className={({ isActive }) =>
-                "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
-              }
-            >
-              My Tickets
-            </NavLink>
-          )}
-
-          <NavLink
-            to="/services"
-            className={({ isActive }) =>
-              "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
-            }
-          >
-            Services
-          </NavLink>
-
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
-            }
-          >
-            About
-          </NavLink>
-
-            <NavLink
-              to="/contact"
-              className={({ isActive }) =>
-                "cs-nav__link" + (isActive ? " cs-nav__link--active" : "")
-              }
-            >
-              Contact
-            </NavLink>
-
+        {/* Center: Primary Navigation (Desktop) */}
+        <nav className="cs-nav" aria-label="Primary navigation">
+          {navLinks}
         </nav>
-        {/* Right: User Utilities / Login */}
+
+        {/* Right: User Utilities / Login + Mobile Menu Toggle */}
         <div className="cs-utilities">
           {isLoggedIn ? (
-            // LOGGED IN VIEW: Notifications and Profile Dropdown
             <>
               {/* Notifications Button */}
               <button
                 type="button"
                 className="cs-bell"
                 aria-label="Notifications"
-                onClick={() => navigate('/customer/notifications')}
+                onClick={() => navigate("/customer/notifications")}
               >
                 <FiBell />
                 {hasNotifications && <span className="cs-bell__badge" />}
@@ -146,10 +183,15 @@ const Header = ({ userName = "Guest", hasNotifications = true }) => {
                       <button
                         type="button"
                         className="cs-dropdown__item"
-                        onClick={() => navigate('/admin/ad_dashboard')}
+                        onClick={() => navigate("/admin/ad_dashboard")}
                       >
-                        <FiShield className="cs-dropdown__icon" style={{ color: "#00f5d4" }} />
-                        <span style={{ color: "#00f5d4", fontWeight: "700" }}>Admin Portal</span>
+                        <FiShield
+                          className="cs-dropdown__icon"
+                          style={{ color: "#00f5d4" }}
+                        />
+                        <span style={{ color: "#00f5d4", fontWeight: "700" }}>
+                          Admin Portal
+                        </span>
                       </button>
 
                       <div className="cs-dropdown__divider" />
@@ -160,7 +202,7 @@ const Header = ({ userName = "Guest", hasNotifications = true }) => {
                   <button
                     type="button"
                     className="cs-dropdown__item"
-                    onClick={() => navigate('/customer/profile')}
+                    onClick={() => navigate("/customer/profile")}
                   >
                     <FiUser className="cs-dropdown__icon" />
                     <span>My Profile</span>
@@ -170,7 +212,7 @@ const Header = ({ userName = "Guest", hasNotifications = true }) => {
                   <button
                     type="button"
                     className="cs-dropdown__item"
-                    onClick={() => navigate('/customer/setting')}
+                    onClick={() => navigate("/customer/setting")}
                   >
                     <FiSettings className="cs-dropdown__icon" />
                     <span>Settings</span>
@@ -179,8 +221,8 @@ const Header = ({ userName = "Guest", hasNotifications = true }) => {
                   <div className="cs-dropdown__divider" />
 
                   {/* Logout Item */}
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="cs-dropdown__item cs-dropdown__item--danger"
                     onClick={handleLogout}
                   >
@@ -191,26 +233,38 @@ const Header = ({ userName = "Guest", hasNotifications = true }) => {
               </div>
             </>
           ) : (
-            // GUEST VIEW: Login Button
-            <button 
+            <button
+              type="button"
               className="cs-header__login-btn"
-              onClick={() => navigate('/login')}
-              style={{
-                backgroundColor: 'var(--cs-accent-primary, #b5179e)',
-                color: '#fff',
-                padding: '8px 20px',
-                borderRadius: '8px',
-                border: 'none',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s ease'
-              }}
+              onClick={() => navigate("/login")}
             >
               Login
             </button>
           )}
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            className="cs-mobile-toggle"
+            onClick={toggleMobileMenu}
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <FiX /> : <FiMenu />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      <nav
+        className={
+          "cs-mobile-drawer" +
+          (isMobileMenuOpen ? " cs-mobile-drawer--open" : "")
+        }
+        aria-label="Mobile navigation"
+      >
+        <div className="cs-mobile-drawer__links">{navLinks}</div>
+      </nav>
     </header>
   );
 };

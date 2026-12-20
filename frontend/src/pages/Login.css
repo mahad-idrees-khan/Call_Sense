@@ -377,27 +377,62 @@
 @media (max-width: 900px) {
   .cs-login-split {
     grid-template-columns: 1fr;
+    min-height: 100dvh;
   }
 
   .cs-login-media {
-    min-height: 240px;
+    min-height: 175px;
   }
 
   .cs-login-media__caption {
-    padding: 1.75rem;
+    padding: 1.35rem 1.25rem;
   }
 
   .cs-login-media__caption h3 {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
+  }
+
+  .cs-login-media__caption p {
+    font-size: 0.88rem;
   }
 
   .cs-login-form-side {
-    padding: 2rem 1.25rem 3rem;
+    padding: 1.25rem 1rem 2.5rem;
+    align-items: flex-start;
   }
 }
 
 @media (max-width: 480px) {
+  .cs-login-media {
+    min-height: 145px;
+  }
+
   .cs-login-card {
-    padding: 2.5rem 1.5rem;
+    padding: 1.85rem 1.25rem;
+    border-radius: 18px;
+  }
+
+  .cs-login-header {
+    margin-bottom: 1.35rem;
+  }
+
+  .cs-login-header h2 {
+    font-size: 1.45rem;
+  }
+
+  .cs-login-header p {
+    font-size: 0.9rem;
+  }
+
+  .cs-input {
+    font-size: 16px;
+  }
+
+  .cs-demo-creds {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-demo-pill {
+    padding: 0.75rem 0.9rem;
   }
 }
