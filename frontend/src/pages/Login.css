@@ -1,0 +1,403 @@
+/* ==========================================================================
+   CallSense AI — Login
+   Premium dark glassmorphism, split-screen layout.
+   ========================================================================== */
+
+.cs-login-page {
+  --cs-bg-deep: #0a0611;
+  --cs-panel: rgba(14, 10, 22, 0.8);
+  --cs-purple: #3d1f66;
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #b6a9c9;
+  --cs-border: rgba(255, 255, 255, 0.08);
+  --cs-danger: #ff6b6b;
+
+  min-height: 100vh;
+  width: 100%;
+  background: var(--cs-bg-deep);
+  color: var(--cs-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.cs-login-split {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+}
+
+/* ---------------- Left: Media panel ---------------- */
+
+.cs-login-media {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1a0e2e, #0a0611);
+}
+
+.cs-login-media__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cs-login-media__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 6, 17, 0.35) 0%, rgba(10, 6, 17, 0.75) 100%),
+    radial-gradient(circle at 20% 15%, rgba(255, 46, 166, 0.22), transparent 55%);
+}
+
+.cs-login-media__caption {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 4rem 3rem;
+  box-sizing: border-box;
+}
+
+.cs-login-media__caption h3 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.cs-login-media__caption p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 1rem;
+  color: var(--cs-text-dim);
+  line-height: 1.5;
+}
+
+/* ---------------- Right: Form panel ---------------- */
+
+.cs-login-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.75rem;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(61, 31, 102, 0.35), transparent 50%),
+    linear-gradient(180deg, #150a24 0%, var(--cs-bg-deep) 60%);
+}
+
+.cs-login-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  padding: 3.5rem 3rem;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(45, 20, 70, 0.5), rgba(10, 6, 17, 0.8));
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.cs-login-card__glow {
+  position: absolute;
+  top: -35%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 46, 166, 0.25), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.cs-login-header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.cs-login-header h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-login-header p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--cs-text-dim);
+}
+
+/* ---------------- Error message ---------------- */
+
+.cs-login-error {
+  position: relative;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  color: var(--cs-danger);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ---------------- Form ---------------- */
+
+.cs-form-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cs-field label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--cs-text);
+}
+
+.cs-input {
+  width: 100%;
+  padding: 0.85rem 0.75rem;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 2px solid var(--cs-border);
+  border-radius: 6px 6px 0 0;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.cs-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.cs-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom-color: var(--cs-magenta);
+  box-shadow: 0 1px 0 0 var(--cs-magenta), 0 8px 16px -10px rgba(255, 46, 166, 0.6);
+}
+
+.cs-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cs-password-wrapper .cs-input {
+  padding-right: 2.75rem;
+}
+
+.cs-eye-btn {
+  position: absolute;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--cs-text-dim);
+  cursor: pointer;
+  padding: 0.4rem;
+  transition: color 0.2s ease;
+}
+
+.cs-eye-btn:hover {
+  color: #ffffff;
+}
+
+/* ---------------- Submit button ---------------- */
+
+.cs-submit-btn {
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  border: none;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  width: 100%;
+  background: linear-gradient(135deg, var(--cs-magenta), #a3216f);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.15), 0 10px 30px rgba(255, 46, 166, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.cs-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.25), 0 14px 38px rgba(255, 46, 166, 0.5);
+}
+
+.cs-submit-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.cs-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ---------------- Auth footer link ---------------- */
+
+.cs-auth-footer {
+  position: relative;
+  margin: 1.75rem 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--cs-text-dim);
+}
+
+.cs-auth-link {
+  color: var(--cs-magenta-soft);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.cs-auth-link:hover {
+  color: #fff;
+  text-shadow: 0 0 12px rgba(255, 46, 166, 0.7);
+}
+
+/* ---------------- OR divider + Google button ---------------- */
+
+.cs-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.75rem 0 1.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--cs-text-dim);
+}
+
+.cs-divider::before,
+.cs-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cs-border), transparent);
+}
+
+.cs-google-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  color-scheme: dark;
+}
+
+/* ---------------- Demo accounts quick fill ---------------- */
+
+.cs-demo-creds {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.cs-demo-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--cs-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cs-text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.cs-demo-pill:hover {
+  border-color: rgba(255, 46, 166, 0.55);
+  background: rgba(255, 46, 166, 0.1);
+  transform: translateY(-1px);
+}
+
+.cs-demo-pill__role {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cs-magenta-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cs-demo-pill__cred {
+  font-size: 0.8rem;
+  color: var(--cs-text-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ---------------- Browser overrides ---------------- */
+
+/* Hide the browser's built-in password reveal / clear buttons */
+.cs-input::-ms-reveal,
+.cs-input::-ms-clear {
+  display: none;
+}
+
+.cs-input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+/* Keep autofilled inputs in the dark theme */
+.cs-input:-webkit-autofill,
+.cs-input:-webkit-autofill:hover,
+.cs-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 900px) {
+  .cs-login-split {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-login-media {
+    min-height: 240px;
+  }
+
+  .cs-login-media__caption {
+    padding: 1.75rem;
+  }
+
+  .cs-login-media__caption h3 {
+    font-size: 1.5rem;
+  }
+
+  .cs-login-form-side {
+    padding: 2rem 1.25rem 3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .cs-login-card {
+    padding: 2.5rem 1.5rem;
+  }
+}

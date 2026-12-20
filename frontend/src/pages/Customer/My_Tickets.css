@@ -1,0 +1,381 @@
+/* ==========================================================================
+   CallSense AI — My Tickets
+   Dark glassmorphism theme, shared design tokens with the rest of the app.
+   ========================================================================== */
+
+.cs-tickets-page {
+  --cs-bg-deep: #0a0611;
+  --cs-panel: rgba(14, 10, 22, 0.8);
+  --cs-purple: #3d1f66;
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #b6a9c9;
+  --cs-border: rgba(255, 255, 255, 0.08);
+  --cs-danger: #ff6b6b;
+  --cs-warning: #ffb547;
+  --cs-info: #5aa9ff;
+  --cs-success: #38e0a4;
+
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 46, 166, 0.1), transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(61, 31, 102, 0.35), transparent 50%),
+    linear-gradient(180deg, #150a24 0%, var(--cs-bg-deep) 55%);
+  color: var(--cs-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+ .cs-tickets-content {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 4.5rem;
+} 
+
+/* ---------------- Back link + heading ---------------- */
+/* 
+.cs-tickets-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--cs-text-dim);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--cs-border);
+  transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.cs-tickets-back:hover {
+  color: var(--cs-text);
+  border-color: rgba(255, 46, 166, 0.4);
+  transform: translateX(-3px);
+}*/
+
+.cs-tickets-heading {
+  margin-bottom: 2.25rem;
+}
+
+.cs-tickets-heading h1 {
+  margin: 0 0 0.4rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-tickets-heading p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--cs-text-dim);
+} 
+
+/* ---------------- Ticket grid ---------------- */
+
+.cs-tickets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.cs-ticket-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 1.5rem;
+  border-radius: 20px;
+  background: var(--cs-panel);
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cs-ticket-card:not(.cs-ticket-card--skeleton):hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 46, 166, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 46, 166, 0.15);
+}
+
+.cs-ticket-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.cs-ticket-card__id {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--cs-magenta-soft);
+}
+
+.cs-ticket-card__device {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.7rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-ticket-card__device-icon {
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  color: var(--cs-magenta-soft);
+}
+
+/* Truncate long problem summaries to 3 lines */
+.cs-ticket-card__summary {
+  margin: 0 0 1.4rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--cs-text-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-grow: 1;
+}
+
+.cs-ticket-card__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--cs-border);
+}
+
+.cs-ticket-card__meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--cs-text);
+}
+
+.cs-ticket-card__meta-item > svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--cs-magenta-soft);
+}
+
+.cs-ticket-card__meta-item small {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--cs-text-dim);
+}
+
+/* ---------------- Status badges ---------------- */
+
+.cs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.cs-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cs-status--pending {
+  color: var(--cs-warning);
+  background: rgba(255, 181, 71, 0.14);
+  border-color: rgba(255, 181, 71, 0.35);
+}
+
+.cs-status--in-progress {
+  color: var(--cs-info);
+  background: rgba(90, 169, 255, 0.14);
+  border-color: rgba(90, 169, 255, 0.35);
+}
+
+.cs-status--completed {
+  color: var(--cs-success);
+  background: rgba(56, 224, 164, 0.14);
+  border-color: rgba(56, 224, 164, 0.35);
+}
+
+.cs-status--unknown {
+  color: var(--cs-text-dim);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--cs-border);
+}
+
+/* ---------------- Skeleton loading ---------------- */
+
+.cs-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cs-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  animation: cs-shimmer 1.5s ease-in-out infinite;
+}
+
+.cs-skeleton--line {
+  height: 14px;
+  margin-bottom: 0.85rem;
+}
+
+.cs-skeleton--title {
+  height: 22px;
+  width: 70%;
+}
+
+.cs-skeleton--short {
+  width: 40%;
+}
+
+@keyframes cs-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------------- Empty / error / guest state ---------------- */
+
+.cs-tickets-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 520px;
+  margin: 2rem auto 0;
+  padding: 3.5rem 2rem;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(45, 20, 70, 0.5), rgba(10, 6, 17, 0.8));
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.cs-tickets-state__icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 1.4rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-purple));
+  box-shadow: 0 0 0 6px rgba(255, 46, 166, 0.08), 0 0 28px rgba(255, 46, 166, 0.4);
+}
+
+.cs-tickets-state h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-tickets-state p {
+  margin: 0 0 1.75rem;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--cs-text-dim);
+}
+
+.cs-tickets-state--error .cs-tickets-state__icon {
+  background: linear-gradient(135deg, #ff6b6b, #a3212f);
+  box-shadow: 0 0 0 6px rgba(255, 107, 107, 0.08), 0 0 28px rgba(255, 107, 107, 0.35);
+}
+
+.cs-tickets-state--error h2,
+.cs-tickets-state--error p {
+  color: var(--cs-danger);
+}
+
+.cs-tickets-state--error p {
+  margin-bottom: 0;
+  opacity: 0.9;
+}
+
+.cs-tickets-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.75rem;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cs-magenta), #a3216f);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.15), 0 10px 30px rgba(255, 46, 166, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.cs-tickets-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.25), 0 14px 38px rgba(255, 46, 166, 0.5);
+}
+
+.cs-tickets-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 640px) {
+  .cs-tickets-content {
+    padding: 1.5rem 1.25rem 3.5rem;
+  }
+
+  .cs-tickets-heading h1 {
+    font-size: 1.6rem;
+  }
+
+  .cs-tickets-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-tickets-state {
+    padding: 2.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-skeleton::after {
+    animation: none;
+  }
+}

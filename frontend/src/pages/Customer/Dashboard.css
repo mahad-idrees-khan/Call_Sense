@@ -1,0 +1,447 @@
+/* ==========================================================================
+   CallSense AI — Dashboard
+   Premium dark glassmorphism theme.
+   ========================================================================== */
+
+.dashboard-container {
+  --cs-bg-deep: #0a0611;
+  --cs-bg-purple: #150a24;
+  --cs-purple: #3d1f66;
+  --cs-purple-soft: rgba(61, 31, 102, 0.45);
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #a99cc0;
+  --cs-glass: rgba(255, 255, 255, 0.04);
+  --cs-glass-border: rgba(255, 255, 255, 0.09);
+  --cs-danger: #ff6b6b;
+  --cs-success: #38e0a4;
+  --cs-warning: #ffb547;
+
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 46, 166, 0.12), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(61, 31, 102, 0.35), transparent 50%),
+    linear-gradient(180deg, var(--cs-bg-purple) 0%, var(--cs-bg-deep) 55%);
+  color: var(--cs-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.dashboard-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.75rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+/* ---------------- Summary cards ---------------- */
+
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 16px;
+  background: var(--cs-glass);
+  border: 1px solid var(--cs-glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 46, 166, 0.3);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 46, 166, 0.12);
+}
+
+.summary-card__icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.summary-card__icon--active {
+  background: linear-gradient(135deg, #ff2ea6, #a3216f);
+  box-shadow: 0 0 18px rgba(255, 46, 166, 0.4);
+}
+
+.summary-card__icon--completed {
+  background: linear-gradient(135deg, #38e0a4, #1f8f6c);
+  box-shadow: 0 0 18px rgba(56, 224, 164, 0.35);
+}
+
+.summary-card__icon--spent {
+  background: linear-gradient(135deg, #7a4dff, #3d1f66);
+  box-shadow: 0 0 18px rgba(122, 77, 255, 0.35);
+}
+
+.summary-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.summary-card__label {
+  font-size: 0.82rem;
+  color: var(--cs-text-dim);
+  font-weight: 500;
+}
+
+.summary-card__value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cs-text);
+  letter-spacing: 0.01em;
+}
+
+/* ---------------- Voice assistant panel ---------------- */
+
+.voice-panel-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.voice-assistant-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  padding: 3rem 2.5rem 2.75rem;
+  border-radius: 24px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(45, 20, 70, 0.55), rgba(10, 6, 17, 0.75));
+  border: 1px solid var(--cs-glass-border);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.voice-assistant-card__glow {
+  position: absolute;
+  top: -40%;
+  left: 50%;
+  width: 340px;
+  height: 340px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 46, 166, 0.28), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.voice-assistant-card.status-recording .voice-assistant-card__glow {
+  opacity: 1;
+  animation: cs-glow-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes cs-glow-breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.voice-assistant-card__title {
+  position: relative;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+  color: var(--cs-text);
+}
+
+.status-label {
+  position: relative;
+  font-size: 0.9rem;
+  color: var(--cs-text-dim);
+  margin: 0 0 1.75rem;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.12rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-left: 0.35rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cs-text);
+}
+
+.status-pill--recording {
+  background: rgba(255, 46, 166, 0.18);
+  color: var(--cs-magenta-soft);
+}
+
+.status-pill--processing {
+  background: rgba(255, 181, 71, 0.18);
+  color: var(--cs-warning);
+}
+
+.status-pill--playing {
+  background: rgba(56, 224, 164, 0.18);
+  color: var(--cs-success);
+}
+
+.error-text {
+  position: relative;
+  color: var(--cs-danger);
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+  margin: 0 0 1.5rem;
+}
+
+.controls {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Mic button */
+
+.mic-button {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--cs-magenta), #a3216f);
+  box-shadow: 0 0 0 6px rgba(255, 46, 166, 0.08), 0 10px 30px rgba(255, 46, 166, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.mic-button__icon {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  font-size: 2rem;
+  display: inline-flex;
+}
+
+.mic-button__ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 46, 166, 0.5);
+  opacity: 0;
+}
+
+.mic-button:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 0 8px rgba(255, 46, 166, 0.12), 0 14px 36px rgba(255, 46, 166, 0.45);
+}
+
+.mic-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.mic-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+/* Recording state: pulsing rings */
+.mic-button.recording {
+  background: linear-gradient(135deg, #ff4d4d, #b3202f);
+  box-shadow: 0 0 0 6px rgba(255, 77, 77, 0.1), 0 10px 30px rgba(255, 77, 77, 0.4);
+}
+
+.mic-button.recording .mic-button__ring {
+  opacity: 1;
+  animation: cs-mic-pulse 1.6s ease-out infinite;
+}
+
+@keyframes cs-mic-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+/* Processing state: slow rotating ring */
+.mic-button.processing {
+  background: linear-gradient(135deg, var(--cs-warning), #b3792f);
+}
+
+.mic-button.processing .mic-button__icon {
+  animation: cs-spin 1.4s linear infinite;
+}
+
+@keyframes cs-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Playing state: gentle glow */
+.mic-button.playing {
+  background: linear-gradient(135deg, var(--cs-success), #1f8f6c);
+  box-shadow: 0 0 0 6px rgba(56, 224, 164, 0.12), 0 10px 30px rgba(56, 224, 164, 0.4);
+}
+
+.mic-button__caption {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cs-text-dim);
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 760px) {
+  .summary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .voice-assistant-card {
+    padding: 2.25rem 1.5rem 2rem;
+  }
+
+  .mic-button {
+    width: 84px;
+    height: 84px;
+  }
+
+  .mic-button__icon {
+    font-size: 1.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-assistant-card.status-recording .voice-assistant-card__glow,
+  .mic-button.recording .mic-button__ring,
+  .mic-button.processing .mic-button__icon {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Call Button & Feature Pills
+   ========================================================================== */
+
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(56, 224, 164, 0.12);
+  border: 1px solid rgba(56, 224, 164, 0.35);
+  color: #38e0a4;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.badge-pulse {
+  width: 8px;
+  height: 8px;
+  background: #38e0a4;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #38e0a4;
+  animation: cs-mic-pulse 1.8s ease-out infinite;
+}
+
+.call-feature-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.feature-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--cs-text-dim);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.call-main-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 1.1rem 2.5rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 6px rgba(46, 204, 113, 0.15), 0 12px 35px rgba(46, 204, 113, 0.4);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.call-main-button:hover {
+  transform: translateY(-3px) scale(1.03);
+  background: linear-gradient(135deg, #32d977, #2ecc71);
+  box-shadow: 0 0 0 10px rgba(46, 204, 113, 0.22), 0 16px 42px rgba(46, 204, 113, 0.55);
+}
+
+.call-main-button:active {
+  transform: scale(0.97);
+}
+
+.call-button__ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+  border: 2px solid rgba(46, 204, 113, 0.6);
+  opacity: 0.6;
+  animation: cs-call-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes cs-call-breathe {
+  0%, 100% {
+    transform: scale(0.98);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.8;
+  }
+}
+
+.call-button__icon {
+  font-size: 1.4rem;
+  display: inline-flex;
+}
+
+.call-button__text {
+  letter-spacing: 0.02em;
+}

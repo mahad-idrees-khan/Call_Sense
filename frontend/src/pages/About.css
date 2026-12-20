@@ -1,0 +1,329 @@
+/* ==========================================================================
+   CallSense AI — About
+   Dark glassmorphism theme, shared design tokens with Login / Dashboard.
+   ========================================================================== */
+
+.cs-about-page {
+  --cs-bg-deep: #0a0611;
+  --cs-panel: rgba(14, 10, 22, 0.8);
+  --cs-purple: #3d1f66;
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #b6a9c9;
+  --cs-border: rgba(255, 255, 255, 0.08);
+
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 46, 166, 0.12), transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(61, 31, 102, 0.35), transparent 50%),
+    linear-gradient(180deg, #150a24 0%, var(--cs-bg-deep) 55%);
+  color: var(--cs-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.cs-about-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 1.75rem 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+}
+
+/* ---------------- Hero ---------------- */
+
+.cs-hero {
+  position: relative;
+  text-align: center;
+  padding: 4rem 2rem;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(45, 20, 70, 0.5), rgba(10, 6, 17, 0.8));
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  animation: cs-fade-up 0.8s ease backwards;
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.cs-hero:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 46, 166, 0.4);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 46, 166, 0.18);
+}
+
+.cs-hero__glow {
+  position: absolute;
+  top: -45%;
+  left: 50%;
+  width: 520px;
+  height: 520px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 46, 166, 0.25), transparent 70%);
+  filter: blur(12px);
+  pointer-events: none;
+  animation: cs-glow-breathe 5s ease-in-out infinite;
+}
+
+@keyframes cs-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cs-glow-breathe {
+  0%, 100% {
+    opacity: 0.65;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+
+.cs-hero__eyebrow {
+  position: relative;
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  margin-bottom: 1.25rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cs-magenta-soft);
+  background: rgba(255, 46, 166, 0.1);
+  border: 1px solid rgba(255, 46, 166, 0.3);
+}
+
+.cs-hero__title {
+  position: relative;
+  margin: 0 auto 1.25rem;
+  max-width: 760px;
+  font-size: 3rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--cs-text);
+}
+
+.cs-hero__accent {
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-magenta-soft));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--cs-magenta);
+}
+
+.cs-hero__mission {
+  position: relative;
+  margin: 0 auto;
+  max-width: 660px;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--cs-text-dim);
+}
+
+/* ---------------- Shared section heading ---------------- */
+
+.cs-section__heading {
+  text-align: center;
+  margin-bottom: 2.25rem;
+}
+
+.cs-section__heading h2 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-section__heading p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--cs-text-dim);
+}
+
+/* ---------------- How it works ---------------- */
+
+.cs-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.cs-step-card {
+  position: relative;
+  padding: 2rem 1.75rem;
+  border-radius: 20px;
+  background: var(--cs-panel);
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cs-step-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 46, 166, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 46, 166, 0.15);
+}
+
+.cs-step-card__number {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.06);
+  letter-spacing: -0.02em;
+}
+
+.cs-step-card__icon {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-purple));
+  box-shadow: 0 0 20px rgba(255, 46, 166, 0.4);
+}
+
+.cs-step-card__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-step-card__text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--cs-text-dim);
+}
+
+/* ---------------- Team ---------------- */
+
+.cs-team-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.cs-team-card {
+  flex: 0 1 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.25rem 1.5rem;
+  border-radius: 20px;
+  background: var(--cs-panel);
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cs-team-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 46, 166, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 46, 166, 0.15);
+}
+
+.cs-team-card__avatar {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 1.1rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-purple));
+  box-shadow: 0 0 0 4px rgba(255, 46, 166, 0.1), 0 0 24px rgba(255, 46, 166, 0.4);
+}
+
+.cs-team-card__name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-team-card__role {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  color: var(--cs-magenta-soft);
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 900px) {
+  .cs-steps-grid {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .cs-hero__title {
+    font-size: 2.4rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .cs-about-content {
+    padding: 2rem 1.25rem 3.5rem;
+    gap: 3.5rem;
+  }
+
+  .cs-hero {
+    padding: 2.75rem 1.25rem;
+  }
+
+  .cs-hero__title {
+    font-size: 1.9rem;
+  }
+
+  .cs-hero__mission {
+    font-size: 1rem;
+  }
+
+  .cs-section__heading h2 {
+    font-size: 1.6rem;
+  }
+
+  .cs-team-card {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-hero,
+  .cs-hero__glow {
+    animation: none !important;
+  }
+
+  .cs-hero:hover {
+    transform: none;
+  }
+}

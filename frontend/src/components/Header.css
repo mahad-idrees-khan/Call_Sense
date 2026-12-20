@@ -1,0 +1,402 @@
+/* ==========================================================================
+   CallSense AI — Header
+   Dark, glass-panel header with magenta accent glow.
+   ========================================================================== */
+
+.cs-header {
+  --cs-bg: rgba(14, 10, 22, 0.72);
+  --cs-purple-deep: #1a0e2e;
+  --cs-purple: #3d1f66;
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #b6a9c9;
+  --cs-danger: #ff8080;
+  --cs-danger-bright: #ff4d4d;
+  --cs-border: rgba(255, 255, 255, 0.08);
+
+  position: sticky;
+  padding: 1.2rem 3rem;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: linear-gradient(
+    120deg,
+    rgba(26, 14, 46, 0.85),
+    rgba(10, 6, 18, 0.85)
+  );
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--cs-border);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+.cs-header__inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* ---------------- Brand (left) ---------------- */
+
+.cs-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--cs-text);
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: 0.01em;
+  padding: 0.35rem 0.5rem;
+  border-radius: 10px;
+  transition: transform 0.3s ease;
+}
+
+.cs-brand__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-purple));
+  color: #fff;
+  font-size: 1rem;
+  box-shadow: 0 0 12px rgba(255, 46, 166, 0.45);
+  transition: box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.cs-brand__accent {
+  color: var(--cs-magenta-soft);
+}
+
+.cs-brand:hover {
+  animation: cs-float 2.2s ease-in-out infinite;
+}
+
+.cs-brand:hover .cs-brand__icon {
+  box-shadow: 0 0 22px rgba(255, 46, 166, 0.85), 0 0 40px rgba(255, 46, 166, 0.35);
+}
+
+@keyframes cs-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* ---------------- Navigation (center) ---------------- */
+
+.cs-nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.cs-nav__link {
+  position: relative;
+  color: var(--cs-text-dim);
+  text-decoration: none;
+  font-size: 1.2rem;
+  margin: 0 1rem;
+  font-weight: 500;
+  padding: 0.5rem 0.1rem;
+  transition: color 0.25s ease;
+}
+
+.cs-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cs-magenta), var(--cs-magenta-soft));
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s ease;
+}
+
+.cs-nav__link:hover {
+  color: var(--cs-text);
+}
+
+.cs-nav__link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.cs-nav__link--active {
+  color: var(--cs-text);
+}
+
+.cs-nav__link--active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ---------------- Utilities (right) ---------------- */
+
+.cs-utilities {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+/* Notification bell */
+
+.cs-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--cs-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--cs-text-dim);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.cs-bell:hover {
+  color: var(--cs-text);
+  background: rgba(255, 46, 166, 0.08);
+  border-color: rgba(255, 46, 166, 0.35);
+}
+
+.cs-bell__badge {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cs-magenta);
+  box-shadow: 0 0 0 rgba(255, 46, 166, 0.6);
+  animation: cs-pulse 2s ease-in-out infinite;
+}
+
+@keyframes cs-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 46, 166, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(255, 46, 166, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 46, 166, 0);
+  }
+}
+
+/* Profile / avatar */
+
+.cs-profile {
+  position: relative;
+}
+
+.cs-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-purple-deep));
+  cursor: pointer;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.cs-avatar:hover {
+  box-shadow: 0 0 0 2px rgba(255, 46, 166, 0.5), 0 0 16px rgba(255, 46, 166, 0.4);
+}
+
+.cs-avatar:active {
+  transform: scale(0.96);
+}
+
+/* Dropdown menu */
+
+.cs-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 230px;
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(36, 18, 56, 0.95), rgba(12, 7, 20, 0.97));
+  border: 1px solid var(--cs-border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transform-origin: top right;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+}
+
+.cs-dropdown--open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.cs-dropdown__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.7rem;
+  border: none;
+  background: transparent;
+  color: var(--cs-text);
+  font-size: 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s ease;
+}
+
+.cs-dropdown__item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cs-dropdown__icon {
+  font-size: 1.05rem;
+  color: var(--cs-text-dim);
+  flex-shrink: 0;
+}
+
+.cs-dropdown__item--settings {
+  cursor: default;
+  justify-content: space-between;
+}
+
+.cs-dropdown__item--settings:hover {
+  background: transparent;
+}
+
+.cs-dropdown__item--settings span {
+  flex: 1;
+}
+
+.cs-dropdown__divider {
+  height: 1px;
+  margin: 0.35rem 0.4rem;
+  background: var(--cs-border);
+}
+
+.cs-dropdown__item--danger {
+  color: var(--cs-danger);
+}
+
+.cs-dropdown__item--danger .cs-dropdown__icon {
+  color: var(--cs-danger);
+}
+
+.cs-dropdown__item--danger:hover {
+  background: rgba(255, 77, 77, 0.1);
+  color: var(--cs-danger-bright);
+}
+
+.cs-dropdown__item--danger:hover .cs-dropdown__icon {
+  color: var(--cs-danger-bright);
+}
+
+/* Toggle switch (Light/Dark mode) */
+
+.cs-toggle {
+  position: relative;
+  width: 38px;
+  height: 20px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.25s ease;
+}
+
+.cs-toggle--light {
+  background: linear-gradient(90deg, var(--cs-magenta), var(--cs-magenta-soft));
+}
+
+.cs-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s ease;
+}
+
+.cs-toggle--light .cs-toggle__thumb {
+  transform: translateX(18px);
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 860px) {
+  .cs-nav {
+    gap: 1.1rem;
+  }
+
+  .cs-brand__text {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cs-header__inner {
+    padding: 0.6rem 1rem;
+  }
+
+  .cs-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 60px;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 0.6rem 1rem;
+    background: rgba(10, 6, 18, 0.92);
+    border-bottom: 1px solid var(--cs-border);
+    backdrop-filter: blur(14px);
+  }
+
+  .cs-nav__link {
+    font-size: 1rem;
+  }
+
+  .cs-dropdown {
+    width: 200px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .cs-brand:hover,
+  .cs-bell__badge,
+  .cs-dropdown,
+  .cs-toggle__thumb {
+    animation: none !important;
+    transition: none !important;
+  }
+}

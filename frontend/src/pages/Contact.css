@@ -1,0 +1,343 @@
+/* ==========================================================================
+   CallSense AI — Contact
+   Dark glassmorphism theme. Input / button styles are scoped under
+   .cs-contact-page so they match Login without clashing with it.
+   ========================================================================== */
+
+.cs-contact-page {
+  --cs-bg-deep: #0a0611;
+  --cs-panel: rgba(14, 10, 22, 0.8);
+  --cs-purple: #3d1f66;
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #b6a9c9;
+  --cs-border: rgba(255, 255, 255, 0.08);
+
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 46, 166, 0.1), transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(61, 31, 102, 0.35), transparent 50%),
+    linear-gradient(180deg, #150a24 0%, var(--cs-bg-deep) 55%);
+  color: var(--cs-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.cs-contact-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3rem 1.75rem 5rem;
+}
+
+/* ---------------- Split layout ---------------- */
+
+.cs-split-layout {
+  display: grid;
+  grid-template-columns: 0.9fr 1.35fr;
+  gap: 3rem;
+  align-items: stretch;
+}
+
+/* ---------------- Left: media ---------------- */
+
+.cs-contact-media {
+  position: relative;
+  min-height: 560px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--cs-border);
+  background: linear-gradient(160deg, #2a1245, #0a0611);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.cs-contact-media__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cs-contact-media__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--cs-text-dim);
+  font-size: 0.95rem;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 46, 166, 0.3), transparent 55%),
+    radial-gradient(circle at 80% 85%, rgba(61, 31, 102, 0.6), transparent 60%);
+}
+
+.cs-contact-media__placeholder svg {
+  font-size: 3.5rem;
+  color: var(--cs-magenta-soft);
+  filter: drop-shadow(0 0 18px rgba(255, 46, 166, 0.5));
+}
+
+.cs-contact-media__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(10, 6, 17, 0.55) 100%);
+}
+
+/* ---------------- Right: heading + panel ---------------- */
+
+.cs-contact-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-contact-title {
+  margin: 0 0 1.75rem;
+  font-size: 3.4rem;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--cs-text);
+}
+
+.cs-contact-panel {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2.5rem;
+  padding: 2.5rem;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(45, 20, 70, 0.5), rgba(10, 6, 17, 0.8));
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.cs-contact-panel__glow {
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(255, 46, 166, 0.2), transparent 70%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+/* ---------------- Form ---------------- */
+
+.cs-contact-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.cs-contact-page .cs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cs-contact-page .cs-field label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--cs-text);
+}
+
+.cs-required {
+  color: var(--cs-magenta-soft);
+}
+
+.cs-contact-page .cs-input {
+  width: 100%;
+  padding: 0.85rem 0.75rem;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 2px solid var(--cs-border);
+  border-radius: 6px 6px 0 0;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.cs-contact-page .cs-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.cs-contact-page .cs-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom-color: var(--cs-magenta);
+  box-shadow: 0 1px 0 0 var(--cs-magenta), 0 8px 16px -10px rgba(255, 46, 166, 0.6);
+}
+
+.cs-contact-page .cs-textarea {
+  resize: vertical;
+  min-height: 130px;
+  line-height: 1.55;
+}
+
+/* Keep autofilled inputs in the dark theme */
+.cs-contact-page .cs-input:-webkit-autofill,
+.cs-contact-page .cs-input:-webkit-autofill:hover,
+.cs-contact-page .cs-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.cs-contact-page .cs-submit-btn {
+  margin-top: 0.5rem;
+  padding: 1rem 1.5rem;
+  border: none;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  width: 100%;
+  background: linear-gradient(135deg, var(--cs-magenta), #a3216f);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.15), 0 10px 30px rgba(255, 46, 166, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.cs-contact-page .cs-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.25), 0 14px 38px rgba(255, 46, 166, 0.5);
+}
+
+.cs-contact-page .cs-submit-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---------------- Contact details ---------------- */
+
+.cs-contact-info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-left: 2rem;
+  border-left: 1px solid var(--cs-border);
+}
+
+.cs-contact-info__group h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.cs-contact-info__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--cs-text-dim);
+  word-break: break-word;
+}
+
+.cs-contact-info__row svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--cs-magenta-soft);
+}
+
+.cs-contact-info__row a {
+  color: var(--cs-text-dim);
+  text-decoration: none;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.cs-contact-info__row a:hover {
+  color: #fff;
+  text-shadow: 0 0 12px rgba(255, 46, 166, 0.7);
+}
+
+.cs-contact-social {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.cs-contact-social__link {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--cs-text-dim);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--cs-border);
+  transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.cs-contact-social__link:hover {
+  color: #fff;
+  border-color: rgba(255, 46, 166, 0.5);
+  box-shadow: 0 0 18px rgba(255, 46, 166, 0.35);
+  transform: translateY(-3px);
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 1100px) {
+  .cs-contact-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-contact-info {
+    padding-left: 0;
+    padding-top: 2rem;
+    border-left: none;
+    border-top: 1px solid var(--cs-border);
+  }
+
+  .cs-contact-social {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .cs-split-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .cs-contact-media {
+    min-height: 260px;
+  }
+
+  .cs-contact-title {
+    font-size: 2.6rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .cs-contact-content {
+    padding: 1.75rem 1.25rem 3.5rem;
+  }
+
+  .cs-contact-title {
+    font-size: 2.1rem;
+  }
+
+  .cs-contact-panel {
+    padding: 1.75rem 1.25rem;
+    gap: 1.75rem;
+  }
+}

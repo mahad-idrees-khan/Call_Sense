@@ -1,0 +1,257 @@
+/* ==========================================================================
+   CallSense AI — Profile
+   Dark glassmorphism theme.
+   ========================================================================== */
+
+.profile-page {
+  --cs-bg-deep: #0a0611;
+  --cs-panel: rgba(14, 10, 22, 0.8);
+  --cs-purple: #3d1f66;
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #a99cc0;
+  --cs-border: rgba(255, 255, 255, 0.08);
+  --cs-danger: #ff6b6b;
+  --cs-success: #38e0a4;
+
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 46, 166, 0.1), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(61, 31, 102, 0.35), transparent 50%),
+    linear-gradient(180deg, #150a24 0%, var(--cs-bg-deep) 55%);
+  color: var(--cs-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.profile-content {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1.5rem 4rem;
+}
+
+/* ---------------- Card ---------------- */
+
+.profile-card {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  padding: 2.5rem 2.5rem 2.75rem;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(45, 20, 70, 0.5), rgba(10, 6, 17, 0.75));
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.profile-card__glow {
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 46, 166, 0.22), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.profile-card__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.profile-avatar {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-purple));
+  box-shadow: 0 0 20px rgba(255, 46, 166, 0.4);
+}
+
+.profile-card__title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+
+.profile-card__subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--cs-text-dim);
+}
+
+/* ---------------- Form ---------------- */
+
+.profile-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cs-text-dim);
+}
+
+.form-field__icon {
+  font-size: 0.95rem;
+  color: var(--cs-magenta-soft);
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--cs-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cs-text);
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.5;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: rgba(241, 236, 247, 0.35);
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  border-color: var(--cs-magenta);
+  background: rgba(255, 46, 166, 0.06);
+  box-shadow: 0 0 0 3px rgba(255, 46, 166, 0.15), 0 0 18px rgba(255, 46, 166, 0.2);
+}
+
+.form-field__disabled,
+.form-field input:disabled {
+  cursor: not-allowed;
+  color: var(--cs-text-dim);
+  background: rgba(255, 255, 255, 0.02);
+  border-color: var(--cs-border);
+}
+
+.form-field input:disabled:focus {
+  box-shadow: none;
+}
+
+.form-field__hint {
+  font-size: 0.75rem;
+  color: var(--cs-text-dim);
+  opacity: 0.75;
+}
+
+/* ---------------- Feedback message ---------------- */
+
+.form-message {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.form-message--success {
+  color: var(--cs-success);
+  background: rgba(56, 224, 164, 0.1);
+  border: 1px solid rgba(56, 224, 164, 0.3);
+}
+
+.form-message--error {
+  color: var(--cs-danger);
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+/* ---------------- Save button ---------------- */
+
+.save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border: none;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--cs-magenta), #a3216f);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.15), 0 10px 30px rgba(255, 46, 166, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.3s ease, opacity 0.2s ease;
+}
+
+.save-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255, 46, 166, 0.25), 0 14px 38px rgba(255, 46, 166, 0.5);
+}
+
+.save-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.save-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.save-button__icon {
+  font-size: 1rem;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 640px) {
+  .profile-card {
+    padding: 2rem 1.5rem 2.25rem;
+  }
+
+  .profile-card__header {
+    gap: 0.85rem;
+  }
+
+  .profile-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 1.2rem;
+  }
+
+  .profile-card__title {
+    font-size: 1.2rem;
+  }
+}

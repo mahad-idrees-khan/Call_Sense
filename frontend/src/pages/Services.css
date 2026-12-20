@@ -1,0 +1,273 @@
+/* ==========================================================================
+   CallSense AI — Services
+   Dark luxury glassmorphism theme.
+   ========================================================================== */
+
+.services-page {
+  --cs-bg-deep: #0a0611;
+  --cs-panel: rgba(14, 10, 22, 0.8);
+  --cs-purple: #3d1f66;
+  --cs-magenta: #ff2ea6;
+  --cs-magenta-soft: #ff6fc0;
+  --cs-text: #f1ecf7;
+  --cs-text-dim: #a99cc0;
+  --cs-border: rgba(255, 255, 255, 0.08);
+  --cs-danger: #ff6b6b;
+  --cs-success: #38e0a4;
+
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 46, 166, 0.1), transparent 45%),
+    radial-gradient(circle at 88% 15%, rgba(61, 31, 102, 0.35), transparent 50%),
+    linear-gradient(180deg, #150a24 0%, var(--cs-bg-deep) 55%);
+  color: var(--cs-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.services-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.75rem 4.5rem;
+}
+
+/* ---------------- Heading ---------------- */
+
+.services-heading {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.services-heading h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--cs-text);
+  letter-spacing: 0.01em;
+}
+
+.services-heading p {
+  font-size: 1rem;
+  color: var(--cs-text-dim);
+  margin: 0;
+}
+
+/* ---------------- Loading / error / empty states ---------------- */
+
+.services-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  border-radius: 18px;
+  background: var(--cs-panel);
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  max-width: 520px;
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+
+.services-state p {
+  margin: 0;
+  color: var(--cs-text-dim);
+  font-size: 0.95rem;
+}
+
+.services-state__icon {
+  font-size: 1.8rem;
+}
+
+.services-state--error .services-state__icon {
+  color: var(--cs-danger);
+}
+
+.services-state--error p {
+  color: var(--cs-danger);
+}
+
+.services-state--empty .services-state__icon {
+  color: var(--cs-magenta-soft);
+}
+
+.services-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--cs-magenta);
+  animation: cs-spin 0.9s linear infinite;
+}
+
+@keyframes cs-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------------- Services grid ---------------- */
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.service-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.6rem;
+  border-radius: 18px;
+  background: var(--cs-panel);
+  border: 1px solid var(--cs-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 46, 166, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 46, 166, 0.15);
+}
+
+.service-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: #fff;
+  margin-bottom: 1.1rem;
+  background: linear-gradient(135deg, var(--cs-magenta), var(--cs-purple));
+  box-shadow: 0 0 18px rgba(255, 46, 166, 0.35);
+}
+
+.service-card__name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--cs-text);
+}
+
+.service-card__description {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--cs-text-dim);
+  margin: 0 0 1.4rem;
+  flex-grow: 1;
+}
+
+.service-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cs-border);
+}
+
+.service-card__price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cs-magenta-soft);
+  letter-spacing: 0.01em;
+}
+
+/* ---------------- Voice assistant CTA banner ---------------- */
+
+.voice-cta-banner {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--cs-text);
+  background: linear-gradient(120deg, rgba(255, 46, 166, 0.16), rgba(61, 31, 102, 0.35));
+  border: 1px solid rgba(255, 46, 166, 0.3);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.voice-cta-banner:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 46, 166, 0.55);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 46, 166, 0.2);
+}
+
+.voice-cta-banner__icon {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cs-magenta), #a3216f);
+  box-shadow: 0 0 20px rgba(255, 46, 166, 0.45);
+}
+
+.voice-cta-banner__text {
+  flex: 1;
+}
+
+.voice-cta-banner__text h4 {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.voice-cta-banner__text p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--cs-text-dim);
+  line-height: 1.5;
+}
+
+.voice-cta-banner__arrow {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+  color: var(--cs-magenta-soft);
+  transition: transform 0.25s ease;
+}
+
+.voice-cta-banner:hover .voice-cta-banner__arrow {
+  transform: translateX(6px);
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 640px) {
+  .services-heading h1 {
+    font-size: 1.6rem;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .voice-cta-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .voice-cta-banner__arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-spinner {
+    animation: none;
+  }
+}
