@@ -25,8 +25,8 @@ const SILENCE_SEND_MS = 1400; // Wait 1.4s of silence after speech so natural pa
 const MAX_UTTERANCE_MS = 15000; // Safety cap for continuous speech
 const POST_AI_GUARD_MS = 350; // Short echo decay guard after AI finishes naturally
 const CALIBRATION_MS = 250; // Quick ambient noise sample (clamped so voice never poisons it)
-const BARGE_IN_CALIB_MS = 450; // Learn speaker->mic echo ratio at start of AI speech
-const BARGE_IN_GUARD_MS = 550; // Minimum AI playback before allowing user interruption
+const BARGE_IN_CALIB_MS = 700; // Learn uncancelled speaker->mic echo ratio at start of AI speech
+const BARGE_IN_GUARD_MS = 850; // Minimum AI playback before allowing user interruption
 const MIN_SPEECH_PEAK_RMS = 0.012; // Allow natural conversational volume without AGC, reject dead silence
 const IDLE_RECORDER_RECYCLE_MS = 7000; // Recycle silent MediaRecorder only during true quiet
 const IDLE_HANGUP_MS = 35000; // Polite hangup after 35s of complete silence
@@ -129,7 +129,8 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
   const bargeInDipFramesRef = useRef(0);
   const echoRatioSumRef = useRef(0);
   const echoRatioCountRef = useRef(0);
-  const echoGainRef = useRef(0.35);
+  const echoGainRef = useRef(1.2);
+  const recentAiRmsRef = useRef(0);
   const isEndingCallRef = useRef(false);
 
   // Synchronous State Refs
@@ -504,16 +505,22 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
             const aiRms = aiAnalyserRef.current
               ? computeTimeDomainRms(aiAnalyserRef.current, aiTimeBuffer)
               : isSpeakerOnRef.current
-              ? 0.05
+              ? 0.06
               : 0.0;
 
-            // Step 1: Learn actual speaker->mic echo ratio during initial 450ms
+            // Rolling envelope covers 50-250ms speaker-to-mic acoustic delay & room reverb
+            // so gaps between bot syllables never trigger false self-interruption
+            recentAiRmsRef.current = Math.max(aiRms, recentAiRmsRef.current * 0.88);
+            const effectiveAiRms = recentAiRmsRef.current;
+
+            // Step 1: Learn peak speaker->mic echo ratio during initial 700ms
             if (elapsedSpeaking < BARGE_IN_CALIB_MS) {
-              if (aiRms > 0.015) {
-                const sampleRatio = Math.min(3.0, Math.max(0.05, micRms / aiRms));
+              if (effectiveAiRms > 0.015) {
+                const sampleRatio = Math.min(3.5, Math.max(0.2, micRms / effectiveAiRms));
                 echoRatioSumRef.current += sampleRatio;
                 echoRatioCountRef.current += 1;
-                echoGainRef.current = echoRatioSumRef.current / echoRatioCountRef.current;
+                const avgRatio = echoRatioSumRef.current / echoRatioCountRef.current;
+                echoGainRef.current = Math.max(echoGainRef.current * 0.95, avgRatio, sampleRatio * 0.9);
               }
               bargeInFramesRef.current = 0;
               bargeInDipFramesRef.current = 0;
@@ -522,16 +529,16 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
 
             if (elapsedSpeaking < BARGE_IN_GUARD_MS) return;
 
-            // Step 2: Compare mic against BOTH room noise AND expected speaker echo
+            // Step 2: Compare mic against BOTH room noise AND uncancelled speaker echo envelope
             const expectedEchoRms = isSpeakerOnRef.current
-              ? aiRms * echoGainRef.current
+              ? effectiveAiRms * echoGainRef.current
               : 0;
             const bargeInRmsThreshold = Math.max(
-              0.045,
-              noiseRmsRef.current * 3.0 + 0.025,
-              expectedEchoRms * 2.1 + 0.024
+              0.095,
+              noiseRmsRef.current * 3.5 + 0.04,
+              expectedEchoRms * 2.4 + 0.045
             );
-            const bargeInBandThreshold = Math.max(22, noiseBandRef.current + 15);
+            const bargeInBandThreshold = Math.max(28, noiseBandRef.current + 18);
 
             const isRealInterruption =
               micRms > bargeInRmsThreshold &&
@@ -542,8 +549,8 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
               bargeInFramesRef.current += 1;
               bargeInDipFramesRef.current = 0;
 
-              // Sustained 300ms (6 frames) of real human voice interrupts AI cleanly
-              if (bargeInFramesRef.current >= 6) {
+              // Sustained 400ms (8 frames) of clear human voice interrupts AI cleanly
+              if (bargeInFramesRef.current >= 8) {
                 bargeInFramesRef.current = 0;
                 bargeInDipFramesRef.current = 0;
                 stopAiPlayback();
@@ -557,10 +564,13 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
               bargeInDipFramesRef.current += 1;
               if (bargeInDipFramesRef.current >= 2) {
                 bargeInFramesRef.current = 0;
-                // Slowly refine echo ratio when user is NOT interrupting
-                if (aiRms > 0.02 && micRms < bargeInRmsThreshold * 0.85) {
-                  const ratio = Math.min(3.0, Math.max(0.05, micRms / aiRms));
-                  echoGainRef.current = echoGainRef.current * 0.92 + ratio * 0.08;
+                // Adapt echo ratio upward quickly if speaker echo is stronger than estimated
+                if (effectiveAiRms > 0.02 && micRms < bargeInRmsThreshold * 0.9) {
+                  const ratio = Math.min(3.5, Math.max(0.2, micRms / effectiveAiRms));
+                  echoGainRef.current =
+                    ratio > echoGainRef.current
+                      ? echoGainRef.current * 0.75 + ratio * 0.25
+                      : echoGainRef.current * 0.95 + ratio * 0.05;
                 }
               }
             }
@@ -733,6 +743,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       bargeInDipFramesRef.current = 0;
       echoRatioSumRef.current = 0;
       echoRatioCountRef.current = 0;
+      recentAiRmsRef.current = 0;
       speakingStartedAtRef.current = performance.now();
       updateCallState("speaking");
 
@@ -1139,7 +1150,8 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       turnCountRef.current = 0;
       noiseRmsRef.current = 0.012;
       noiseBandRef.current = 12;
-      echoGainRef.current = 0.35;
+      echoGainRef.current = 1.2;
+      recentAiRmsRef.current = 0;
       setCallDuration(0);
       setIsMuted(false);
       setIsOnHold(false);
