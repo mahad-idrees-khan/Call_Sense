@@ -20,15 +20,15 @@ const VOICE_QUERY_URL = `${VOICE_API_BASE}/api/voice/query`;
 const GREETING_URL = `${VOICE_API_BASE}/api/voice/greeting`;
 const GOODBYE_URL = `${VOICE_API_BASE}/api/voice/goodbye`;
 
-// VAD Constants (tuned for full natural Urdu sentences without mid-sentence cutoffs)
-const SILENCE_SEND_MS = 1750; // Wait 1.75s of silence after speech so natural pauses never cut sentences
-const MAX_UTTERANCE_MS = 18000; // Safety cap for continuous speech
-const POST_AI_GUARD_MS = 150; // Short decay guard after AI finishes naturally
-const CALIBRATION_MS = 120; // Fast ambient noise sample so early words are never missed
+// VAD & Echo-Aware Barge-In Constants
+const SILENCE_SEND_MS = 1400; // Wait 1.4s of silence after speech so natural pauses don't cut sentences
+const MAX_UTTERANCE_MS = 15000; // Safety cap for continuous speech
+const POST_AI_GUARD_MS = 350; // Short echo decay guard after AI finishes naturally
+const CALIBRATION_MS = 250; // Quick ambient noise sample (clamped so voice never poisons it)
 const BARGE_IN_CALIB_MS = 450; // Learn speaker->mic echo ratio at start of AI speech
 const BARGE_IN_GUARD_MS = 550; // Minimum AI playback before allowing user interruption
-const MIN_SPEECH_PEAK_RMS = 0.011; // Capture softer conversational mobile mic voices cleanly
-const IDLE_RECORDER_RECYCLE_MS = 9000; // Recycle silent MediaRecorder only during true quiet
+const MIN_SPEECH_PEAK_RMS = 0.018; // Allow normal conversational volume, reject dead silence
+const IDLE_RECORDER_RECYCLE_MS = 7000; // Recycle silent MediaRecorder only during true quiet
 const IDLE_HANGUP_MS = 35000; // Polite hangup after 35s of complete silence
 
 const DEFAULT_GREETING_URDU =
@@ -93,9 +93,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const streamRef = useRef(null);
-  const micModeRef = useRef(null); // 'media' (speaker/recordable) | 'call' (AEC phone call)
   const audioContextRef = useRef(null);
-  const micSourceRef = useRef(null);
   const micAnalyserRef = useRef(null);
   const aiAnalyserRef = useRef(null);
   const vadIntervalRef = useRef(null);
@@ -155,49 +153,6 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
     streamRef.current.getAudioTracks().forEach((track) => {
       track.enabled = enabled;
     });
-  }, []);
-
-  // Fully release mic + close AudioContext so Android/iOS immediately exits
-  // MODE_IN_COMMUNICATION (Call Volume) back to MODE_NORMAL (Media Volume / STREAM_MUSIC)
-  const releaseMicrophoneStream = useCallback(() => {
-    if (vadIntervalRef.current) {
-      clearInterval(vadIntervalRef.current);
-      vadIntervalRef.current = null;
-    }
-    if (mediaRecorderRef.current) {
-      try {
-        mediaRecorderRef.current.onstop = null;
-        mediaRecorderRef.current.ondataavailable = null;
-        mediaRecorderRef.current.onerror = null;
-        if (mediaRecorderRef.current.state !== "inactive") {
-          mediaRecorderRef.current.stop();
-        }
-      } catch {}
-      mediaRecorderRef.current = null;
-    }
-    if (micSourceRef.current) {
-      try {
-        micSourceRef.current.disconnect();
-      } catch {}
-      micSourceRef.current = null;
-    }
-    micAnalyserRef.current = null;
-    if (streamRef.current) {
-      try {
-        streamRef.current.getTracks().forEach((track) => {
-          track.stop();
-          track.enabled = false;
-        });
-      } catch {}
-      streamRef.current = null;
-    }
-    if (audioContextRef.current) {
-      try {
-        audioContextRef.current.close().catch(() => {});
-      } catch {}
-      audioContextRef.current = null;
-    }
-    micModeRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -345,13 +300,6 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       mediaRecorderRef.current = null;
     }
 
-    if (micSourceRef.current) {
-      try {
-        micSourceRef.current.disconnect();
-      } catch {}
-      micSourceRef.current = null;
-    }
-
     if (streamRef.current) {
       try {
         streamRef.current.getTracks().forEach((track) => {
@@ -363,7 +311,6 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       }
       streamRef.current = null;
     }
-    micModeRef.current = null;
 
     stopAiPlayback();
 
@@ -446,19 +393,15 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
 
   sendUserAudioRef.current = sendUserAudio;
 
-  // Initialize microphone in simple Media mode (never VoIP echoCancellation call mode)
+  // Initialize microphone + continuous 50ms Anti-Noise VAD + Echo-Reference Barge-In
   const ensureMicrophoneAndMonitor = useCallback(async () => {
     if (!isCallActiveRef.current) return false;
 
     try {
       if (!streamRef.current || !streamRef.current.active) {
-        releaseMicrophoneStream();
-
-        // Keep echoCancellation OFF (avoids VoIP call-mode playback), while keeping
-        // autoGainControl + noiseSuppression ON so phone mics stay loud and clear
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
-            echoCancellation: false,
+            echoCancellation: true,
             noiseSuppression: true,
             autoGainControl: true,
           },
@@ -470,21 +413,19 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         }
 
         streamRef.current = stream;
-        micModeRef.current = "media";
 
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const audioCtx = new AudioCtx();
-        audioContextRef.current = audioCtx;
         if (audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
         }
+        audioContextRef.current = audioCtx;
 
         const source = audioCtx.createMediaStreamSource(stream);
         const analyser = audioCtx.createAnalyser();
         analyser.fftSize = 512;
         analyser.smoothingTimeConstant = 0.25;
         source.connect(analyser);
-        micSourceRef.current = source;
         micAnalyserRef.current = analyser;
       }
 
@@ -655,12 +596,12 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
           );
           setAudioLevel(visualLevel);
 
-          // Responsive dual-gate for mobile & laptop mics (never misses soft starts or mid-sentence dips)
-          const rmsThreshold = Math.max(0.01, noiseRmsRef.current * 1.7 + 0.006);
-          const bandThreshold = Math.max(9, noiseBandRef.current + 6);
+          // Responsive dual-gate for normal conversational laptop mic volume
+          const rmsThreshold = Math.max(0.014, noiseRmsRef.current * 1.9 + 0.008);
+          const bandThreshold = Math.max(12, noiseBandRef.current + 8);
           const isVoiceFrame =
             (micRms > rmsThreshold && speechBand > bandThreshold && looksLikeHumanVoice) ||
-            micRms > Math.max(0.024, noiseRmsRef.current * 2.4);
+            micRms > Math.max(0.032, noiseRmsRef.current * 2.8);
 
           if (isVoiceFrame) {
             speechFramesRef.current += 1;
@@ -671,8 +612,8 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
             }
             lastSpeechAtRef.current = now;
 
-            // 150ms (3 frames) onset -> captures short replies and sentence openings cleanly
-            if (speechFramesRef.current >= 3 && totalSpeechMsRef.current >= 150) {
+            // 200ms (4 frames) onset -> responsive to natural Urdu speech
+            if (speechFramesRef.current >= 4 && totalSpeechMsRef.current >= 200) {
               if (!isSpeechDetectedRef.current) {
                 isSpeechDetectedRef.current = true;
                 speechStartedAtRef.current = now;
@@ -690,7 +631,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
           } else {
             if (!isSpeechDetectedRef.current) {
               silenceFramesDuringOnsetRef.current += 1;
-              if (silenceFramesDuringOnsetRef.current >= 5) {
+              if (silenceFramesDuringOnsetRef.current >= 3) {
                 speechFramesRef.current = 0;
                 totalSpeechMsRef.current = 0;
                 maxSpeechRmsRef.current = 0;
@@ -770,10 +711,9 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       setErrorBanner("Microphone access is required for voice calls.");
       return false;
     }
-  }, [releaseMicrophoneStream, stopAiPlayback]);
+  }, [stopAiPlayback]);
 
-  // Pure Media-Stream Audio Playback (HTML5 <audio> on OS Media Volume / STREAM_MUSIC)
-  // Always closes mic & AudioContext before playing so mobile uses normal Media Speaker & allows screen recording
+  // Dual-Layer Audio Playback Engine with real-time AI output reference analyser
   const playBase64Audio = useCallback(
     async (base64Data, onEndedCallback) => {
       if (!isCallActiveRef.current) return;
@@ -784,8 +724,8 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
 
       stopAiPlayback();
 
-      const hadActiveMicOrCtx = Boolean(streamRef.current || audioContextRef.current);
-      releaseMicrophoneStream();
+      // Keep mic active (unless user muted) so echo-reference barge-in can hear interruptions
+      setMicTracksEnabled(!isMutedRef.current);
 
       bargeInFramesRef.current = 0;
       bargeInDipFramesRef.current = 0;
@@ -793,12 +733,6 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       echoRatioCountRef.current = 0;
       speakingStartedAtRef.current = performance.now();
       updateCallState("speaking");
-
-      // Give Android/iOS AudioManager a brief moment to switch back to normal Media Volume (STREAM_MUSIC)
-      if (hadActiveMicOrCtx) {
-        await new Promise((resolve) => setTimeout(resolve, 180));
-        if (!isCallActiveRef.current) return;
-      }
 
       let arrayBuffer;
       try {
@@ -821,27 +755,67 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         }
       };
 
+      const playWithHtmlAudio = async () => {
+        try {
+          const audioBlob = new Blob([arrayBuffer], { type: "audio/mpeg" });
+          const audioUrl = URL.createObjectURL(audioBlob);
+          currentAudioUrlRef.current = audioUrl;
+
+          const player = new Audio(audioUrl);
+          player.muted = !isSpeakerOnRef.current;
+          player.volume = isSpeakerOnRef.current ? 1.0 : 0.0;
+          currentAudioPlayerRef.current = player;
+
+          player.onended = finishPlayback;
+          player.onerror = finishPlayback;
+
+          await player.play();
+        } catch (err) {
+          console.error("HTML5 Audio fallback failed:", err);
+          finishPlayback();
+        }
+      };
+
       try {
-        const audioBlob = new Blob([arrayBuffer], { type: "audio/mpeg" });
-        const audioUrl = URL.createObjectURL(audioBlob);
-        currentAudioUrlRef.current = audioUrl;
+        let ctx = audioContextRef.current;
+        if (!ctx || ctx.state === "closed") {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
+          audioContextRef.current = ctx;
+        }
+        if (ctx.state === "suspended") {
+          await ctx.resume();
+        }
 
-        const player = new Audio(audioUrl);
-        player.setAttribute("playsinline", "true");
-        player.muted = !isSpeakerOnRef.current;
-        player.volume = isSpeakerOnRef.current ? 1.0 : 0.0;
-        currentAudioPlayerRef.current = player;
+        const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+        if (!isCallActiveRef.current || callStateRef.current !== "speaking") return;
 
-        player.onended = finishPlayback;
-        player.onerror = finishPlayback;
+        const source = ctx.createBufferSource();
+        source.buffer = decoded;
 
-        await player.play();
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = isSpeakerOnRef.current ? 1.0 : 0.0;
+
+        // Reference analyser measures AI speaker loudness live for echo-aware barge-in
+        const aiAnalyser = ctx.createAnalyser();
+        aiAnalyser.fftSize = 512;
+        aiAnalyser.smoothingTimeConstant = 0.2;
+
+        source.connect(gainNode);
+        gainNode.connect(aiAnalyser);
+        aiAnalyser.connect(ctx.destination);
+
+        activeGainNodeRef.current = gainNode;
+        aiAnalyserRef.current = aiAnalyser;
+        currentBufferSourceRef.current = source;
+        source.onended = finishPlayback;
+        source.start(0);
       } catch (err) {
-        console.error("Media audio playback failed:", err);
-        finishPlayback();
+        console.warn("Web Audio decode failed, trying HTML5 Audio fallback:", err);
+        playWithHtmlAudio();
       }
     },
-    [releaseMicrophoneStream, stopAiPlayback, updateCallState]
+    [setMicTracksEnabled, stopAiPlayback, updateCallState]
   );
 
   // Send captured turn audio + conversation history to New Backend (/api/voice/query)
@@ -856,9 +830,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         return;
       }
 
-      // Always release mic & AudioContext right after speaking so OS exits Call Volume
-      // back to Media Volume (STREAM_MUSIC) before the bot reply starts playing
-      releaseMicrophoneStream();
+      setMicTracksEnabled(false);
       updateCallState("processing");
       setErrorBanner("");
 
@@ -968,7 +940,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         }, 2000);
       }
     },
-    [playBase64Audio, releaseMicrophoneStream, updateCallState]
+    [playBase64Audio, setMicTracksEnabled, updateCallState]
   );
 
   handleAudioBlobReadyRef.current = handleAudioBlobReady;
@@ -1106,8 +1078,8 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
     if (!isCallActiveRef.current) return;
 
     try {
-      // Keep mic closed during initial greeting so mobile plays strictly on Media Volume (STREAM_MUSIC)
-      releaseMicrophoneStream();
+      await ensureMicrophoneAndMonitor();
+      if (!isCallActiveRef.current) return;
 
       setSubtitles({
         user: "",
@@ -1154,7 +1126,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         startListeningTurnRef.current?.({ skipCalibration: false });
       }
     }
-  }, [playBase64Audio, releaseMicrophoneStream]);
+  }, [ensureMicrophoneAndMonitor, playBase64Audio]);
 
   // Lifecycle effect triggered when modal opens/closes
   useEffect(() => {
