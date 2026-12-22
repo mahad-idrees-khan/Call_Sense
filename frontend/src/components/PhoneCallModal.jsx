@@ -20,15 +20,15 @@ const VOICE_QUERY_URL = `${VOICE_API_BASE}/api/voice/query`;
 const GREETING_URL = `${VOICE_API_BASE}/api/voice/greeting`;
 const GOODBYE_URL = `${VOICE_API_BASE}/api/voice/goodbye`;
 
-// VAD & Echo-Aware Barge-In Constants
-const SILENCE_SEND_MS = 1000; // Wait 1.0s of silence after speech before auto-sending
-const MAX_UTTERANCE_MS = 15000; // Safety cap for continuous speech
-const POST_AI_GUARD_MS = 350; // Short echo decay guard after AI finishes naturally
-const CALIBRATION_MS = 250; // Quick ambient noise sample (clamped so voice never poisons it)
+// VAD Constants (tuned for full natural Urdu sentences without mid-sentence cutoffs)
+const SILENCE_SEND_MS = 1750; // Wait 1.75s of silence after speech so natural pauses never cut sentences
+const MAX_UTTERANCE_MS = 18000; // Safety cap for continuous speech
+const POST_AI_GUARD_MS = 150; // Short decay guard after AI finishes naturally
+const CALIBRATION_MS = 120; // Fast ambient noise sample so early words are never missed
 const BARGE_IN_CALIB_MS = 450; // Learn speaker->mic echo ratio at start of AI speech
 const BARGE_IN_GUARD_MS = 550; // Minimum AI playback before allowing user interruption
-const MIN_SPEECH_PEAK_RMS = 0.018; // Allow normal conversational volume, reject dead silence
-const IDLE_RECORDER_RECYCLE_MS = 7000; // Recycle silent MediaRecorder only during true quiet
+const MIN_SPEECH_PEAK_RMS = 0.011; // Capture softer conversational mobile mic voices cleanly
+const IDLE_RECORDER_RECYCLE_MS = 9000; // Recycle silent MediaRecorder only during true quiet
 const IDLE_HANGUP_MS = 35000; // Polite hangup after 35s of complete silence
 
 const DEFAULT_GREETING_URDU =
@@ -454,12 +454,13 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       if (!streamRef.current || !streamRef.current.active) {
         releaseMicrophoneStream();
 
-        // Always disable VoIP echoCancellation/AEC so mobile stays in simple media mode
+        // Keep echoCancellation OFF (avoids VoIP call-mode playback), while keeping
+        // autoGainControl + noiseSuppression ON so phone mics stay loud and clear
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false,
+            noiseSuppression: true,
+            autoGainControl: true,
           },
         });
 
@@ -654,12 +655,12 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
           );
           setAudioLevel(visualLevel);
 
-          // Responsive dual-gate for normal conversational laptop mic volume
-          const rmsThreshold = Math.max(0.014, noiseRmsRef.current * 1.9 + 0.008);
-          const bandThreshold = Math.max(12, noiseBandRef.current + 8);
+          // Responsive dual-gate for mobile & laptop mics (never misses soft starts or mid-sentence dips)
+          const rmsThreshold = Math.max(0.01, noiseRmsRef.current * 1.7 + 0.006);
+          const bandThreshold = Math.max(9, noiseBandRef.current + 6);
           const isVoiceFrame =
             (micRms > rmsThreshold && speechBand > bandThreshold && looksLikeHumanVoice) ||
-            micRms > Math.max(0.032, noiseRmsRef.current * 2.8);
+            micRms > Math.max(0.024, noiseRmsRef.current * 2.4);
 
           if (isVoiceFrame) {
             speechFramesRef.current += 1;
@@ -670,8 +671,8 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
             }
             lastSpeechAtRef.current = now;
 
-            // 200ms (4 frames) onset -> responsive to natural Urdu speech
-            if (speechFramesRef.current >= 4 && totalSpeechMsRef.current >= 200) {
+            // 150ms (3 frames) onset -> captures short replies and sentence openings cleanly
+            if (speechFramesRef.current >= 3 && totalSpeechMsRef.current >= 150) {
               if (!isSpeechDetectedRef.current) {
                 isSpeechDetectedRef.current = true;
                 speechStartedAtRef.current = now;
@@ -689,7 +690,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
           } else {
             if (!isSpeechDetectedRef.current) {
               silenceFramesDuringOnsetRef.current += 1;
-              if (silenceFramesDuringOnsetRef.current >= 3) {
+              if (silenceFramesDuringOnsetRef.current >= 5) {
                 speechFramesRef.current = 0;
                 totalSpeechMsRef.current = 0;
                 maxSpeechRmsRef.current = 0;
