@@ -27,7 +27,7 @@ const POST_AI_GUARD_MS = 350; // Short echo decay guard after AI finishes natura
 const CALIBRATION_MS = 250; // Quick ambient noise sample (clamped so voice never poisons it)
 const BARGE_IN_CALIB_MS = 450; // Learn speaker->mic echo ratio at start of AI speech
 const BARGE_IN_GUARD_MS = 550; // Minimum AI playback before allowing user interruption
-const MIN_SPEECH_PEAK_RMS = 0.018; // Allow normal conversational volume, reject dead silence
+const MIN_SPEECH_PEAK_RMS = 0.012; // Allow natural conversational volume without AGC, reject dead silence
 const IDLE_RECORDER_RECYCLE_MS = 7000; // Recycle silent MediaRecorder only during true quiet
 const IDLE_HANGUP_MS = 35000; // Polite hangup after 35s of complete silence
 
@@ -399,11 +399,13 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
 
     try {
       if (!streamRef.current || !streamRef.current.active) {
+        // Keep VoIP processing OFF so Android/iOS stays in normal Media Volume (MODE_NORMAL)
+        // allowing mobile screen recorders to capture both voices while keeping continuous mic + barge-in
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
           },
         });
 
@@ -508,7 +510,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
             // Step 1: Learn actual speaker->mic echo ratio during initial 450ms
             if (elapsedSpeaking < BARGE_IN_CALIB_MS) {
               if (aiRms > 0.015) {
-                const sampleRatio = Math.min(1.6, Math.max(0.05, micRms / aiRms));
+                const sampleRatio = Math.min(3.0, Math.max(0.05, micRms / aiRms));
                 echoRatioSumRef.current += sampleRatio;
                 echoRatioCountRef.current += 1;
                 echoGainRef.current = echoRatioSumRef.current / echoRatioCountRef.current;
@@ -557,7 +559,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
                 bargeInFramesRef.current = 0;
                 // Slowly refine echo ratio when user is NOT interrupting
                 if (aiRms > 0.02 && micRms < bargeInRmsThreshold * 0.85) {
-                  const ratio = Math.min(1.6, Math.max(0.05, micRms / aiRms));
+                  const ratio = Math.min(3.0, Math.max(0.05, micRms / aiRms));
                   echoGainRef.current = echoGainRef.current * 0.92 + ratio * 0.08;
                 }
               }
@@ -596,12 +598,12 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
           );
           setAudioLevel(visualLevel);
 
-          // Responsive dual-gate for normal conversational laptop mic volume
-          const rmsThreshold = Math.max(0.014, noiseRmsRef.current * 1.9 + 0.008);
-          const bandThreshold = Math.max(12, noiseBandRef.current + 8);
+          // Responsive dual-gate for natural conversational volume without AGC
+          const rmsThreshold = Math.max(0.01, noiseRmsRef.current * 1.8 + 0.006);
+          const bandThreshold = Math.max(10, noiseBandRef.current + 7);
           const isVoiceFrame =
             (micRms > rmsThreshold && speechBand > bandThreshold && looksLikeHumanVoice) ||
-            micRms > Math.max(0.032, noiseRmsRef.current * 2.8);
+            micRms > Math.max(0.024, noiseRmsRef.current * 2.5);
 
           if (isVoiceFrame) {
             speechFramesRef.current += 1;
