@@ -15,7 +15,7 @@ except ImportError:
 KAGGLE_BASE_URL = (
     os.getenv(
         "KAGGLE_INFERENCE_URL",
-        "https://graveness-glowing-coping.ngrok-free.dev",
+        "https://flashbulb-antidote-curtsy.ngrok-free.dev",
     )
     .strip()
     .rstrip("/")

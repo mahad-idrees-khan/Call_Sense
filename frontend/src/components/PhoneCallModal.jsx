@@ -93,7 +93,9 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const streamRef = useRef(null);
+  const micModeRef = useRef(null); // 'media' (speaker/recordable) | 'call' (AEC phone call)
   const audioContextRef = useRef(null);
+  const micSourceRef = useRef(null);
   const micAnalyserRef = useRef(null);
   const aiAnalyserRef = useRef(null);
   const vadIntervalRef = useRef(null);
@@ -153,6 +155,43 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
     streamRef.current.getAudioTracks().forEach((track) => {
       track.enabled = enabled;
     });
+  }, []);
+
+  // Release mic completely (used in Speaker/Media mode during AI playback so
+  // mobile OS stays in normal Media mode instead of private phone-call mode, allowing screen recording)
+  const releaseMicrophoneStream = useCallback(() => {
+    if (vadIntervalRef.current) {
+      clearInterval(vadIntervalRef.current);
+      vadIntervalRef.current = null;
+    }
+    if (mediaRecorderRef.current) {
+      try {
+        mediaRecorderRef.current.onstop = null;
+        mediaRecorderRef.current.ondataavailable = null;
+        mediaRecorderRef.current.onerror = null;
+        if (mediaRecorderRef.current.state !== "inactive") {
+          mediaRecorderRef.current.stop();
+        }
+      } catch {}
+      mediaRecorderRef.current = null;
+    }
+    if (micSourceRef.current) {
+      try {
+        micSourceRef.current.disconnect();
+      } catch {}
+      micSourceRef.current = null;
+    }
+    micAnalyserRef.current = null;
+    if (streamRef.current) {
+      try {
+        streamRef.current.getTracks().forEach((track) => {
+          track.stop();
+          track.enabled = false;
+        });
+      } catch {}
+      streamRef.current = null;
+    }
+    micModeRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -300,6 +339,13 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       mediaRecorderRef.current = null;
     }
 
+    if (micSourceRef.current) {
+      try {
+        micSourceRef.current.disconnect();
+      } catch {}
+      micSourceRef.current = null;
+    }
+
     if (streamRef.current) {
       try {
         streamRef.current.getTracks().forEach((track) => {
@@ -311,6 +357,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       }
       streamRef.current = null;
     }
+    micModeRef.current = null;
 
     stopAiPlayback();
 
@@ -397,14 +444,33 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
   const ensureMicrophoneAndMonitor = useCallback(async () => {
     if (!isCallActiveRef.current) return false;
 
+    const desiredMode = isSpeakerOnRef.current ? "media" : "call";
+
     try {
-      if (!streamRef.current || !streamRef.current.active) {
+      if (
+        !streamRef.current ||
+        !streamRef.current.active ||
+        micModeRef.current !== desiredMode
+      ) {
+        releaseMicrophoneStream();
+
+        // Speaker ON => normal media conversation mode (echoCancellation: false keeps Android/iOS
+        // in MODE_NORMAL media audio instead of private MODE_IN_COMMUNICATION so screen recording captures audio)
+        const audioConstraints =
+          desiredMode === "media"
+            ? {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+              }
+            : {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+              };
+
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
+          audio: audioConstraints,
         });
 
         if (!isCallActiveRef.current) {
@@ -413,19 +479,24 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         }
 
         streamRef.current = stream;
+        micModeRef.current = desiredMode;
 
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioCtx();
+        let audioCtx = audioContextRef.current;
+        if (!audioCtx || audioCtx.state === "closed") {
+          audioCtx = new AudioCtx();
+          audioContextRef.current = audioCtx;
+        }
         if (audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
         }
-        audioContextRef.current = audioCtx;
 
         const source = audioCtx.createMediaStreamSource(stream);
         const analyser = audioCtx.createAnalyser();
         analyser.fftSize = 512;
         analyser.smoothingTimeConstant = 0.25;
         source.connect(analyser);
+        micSourceRef.current = source;
         micAnalyserRef.current = analyser;
       }
 
@@ -711,7 +782,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
       setErrorBanner("Microphone access is required for voice calls.");
       return false;
     }
-  }, [stopAiPlayback]);
+  }, [releaseMicrophoneStream, stopAiPlayback]);
 
   // Dual-Layer Audio Playback Engine with real-time AI output reference analyser
   const playBase64Audio = useCallback(
@@ -724,8 +795,14 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
 
       stopAiPlayback();
 
-      // Keep mic active (unless user muted) so echo-reference barge-in can hear interruptions
-      setMicTracksEnabled(!isMutedRef.current);
+      // In Speaker Mode (normal media conversation), release the mic while AI speaks so
+      // Android/iOS stays in normal Media mode (screen-recordable) and avoids speaker feedback
+      if (isSpeakerOnRef.current) {
+        releaseMicrophoneStream();
+      } else {
+        // Keep mic active (unless user muted) so echo-reference barge-in can hear interruptions
+        setMicTracksEnabled(!isMutedRef.current);
+      }
 
       bargeInFramesRef.current = 0;
       bargeInDipFramesRef.current = 0;
@@ -770,11 +847,19 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
           player.onerror = finishPlayback;
 
           await player.play();
+          return true;
         } catch (err) {
           console.error("HTML5 Audio fallback failed:", err);
-          finishPlayback();
+          return false;
         }
       };
+
+      // In Speaker Mode, prefer standard HTML5 <audio> media stream (OS Media channel,
+      // fully recordable by mobile screen recorders instead of WebRTC/call audio routing)
+      if (isSpeakerOnRef.current) {
+        const played = await playWithHtmlAudio();
+        if (played) return;
+      }
 
       try {
         let ctx = audioContextRef.current;
@@ -812,10 +897,11 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         source.start(0);
       } catch (err) {
         console.warn("Web Audio decode failed, trying HTML5 Audio fallback:", err);
-        playWithHtmlAudio();
+        const played = await playWithHtmlAudio();
+        if (!played) finishPlayback();
       }
     },
-    [setMicTracksEnabled, stopAiPlayback, updateCallState]
+    [releaseMicrophoneStream, setMicTracksEnabled, stopAiPlayback, updateCallState]
   );
 
   // Send captured turn audio + conversation history to New Backend (/api/voice/query)
@@ -830,7 +916,11 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         return;
       }
 
-      setMicTracksEnabled(false);
+      if (isSpeakerOnRef.current) {
+        releaseMicrophoneStream();
+      } else {
+        setMicTracksEnabled(false);
+      }
       updateCallState("processing");
       setErrorBanner("");
 
@@ -940,7 +1030,7 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
         }, 2000);
       }
     },
-    [playBase64Audio, setMicTracksEnabled, updateCallState]
+    [playBase64Audio, releaseMicrophoneStream, setMicTracksEnabled, updateCallState]
   );
 
   handleAudioBlobReadyRef.current = handleAudioBlobReady;
@@ -1078,8 +1168,12 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
     if (!isCallActiveRef.current) return;
 
     try {
-      await ensureMicrophoneAndMonitor();
-      if (!isCallActiveRef.current) return;
+      // Only pre-open mic in private call mode; in Speaker Mode keep mic released
+      // during greeting so Android/iOS stays in normal recordable Media mode
+      if (!isSpeakerOnRef.current) {
+        await ensureMicrophoneAndMonitor();
+        if (!isCallActiveRef.current) return;
+      }
 
       setSubtitles({
         user: "",
@@ -1204,7 +1298,14 @@ export default function PhoneCallModal({ isOpen, onClose, userName = "Customer" 
   };
 
   const toggleSpeaker = () => {
-    setIsSpeakerOn((prev) => !prev);
+    const nextSpeaker = !isSpeakerOn;
+    setIsSpeakerOn(nextSpeaker);
+    isSpeakerOnRef.current = nextSpeaker;
+    // Switch active mic constraints between normal Media mode (recordable) and VoIP call mode
+    if (isCallActiveRef.current && callStateRef.current === "listening" && !isOnHoldRef.current) {
+      releaseMicrophoneStream();
+      startListeningTurn({ skipCalibration: false });
+    }
   };
 
   const handleKeypadPress = (digit) => {
